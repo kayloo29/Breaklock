@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BreakLock - Egoist Soccer</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ==================== TELA DO LOBBY ==================== -->
+  <div id="lobby-screen">
+    <div class="sidebar">
+      <div>
+        <div class="logo-box">
+          <h1>BREAK<span>LOCK</span></h1>
+          <p>Egoist Striker Simulation</p>
+        </div>
+        <div class="nav-buttons">
+          <button class="nav-btn active" onclick="switchTab('tab-status', this)">⚡ Visão Geral</button>
+          <button class="nav-btn" onclick="switchTab('tab-custom', this)">🧬 Corpo & Atributos</button>
+          <button class="nav-btn" onclick="switchTab('tab-gacha', this)">🎲 Genética & Estilo</button>
+          <button class="nav-btn" onclick="switchTab('tab-config', this)">⚙️ Controles & Zoom</button>
+        </div>
+      </div>
+      <button class="play-btn-big" onclick="startMatch()">Entrar em Campo</button>
+    </div>
+
+    <div class="lobby-content">
+      <!-- ABA 1: VISÃO GERAL -->
+      <div id="tab-status" class="tab-panel active">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Perfil do Atacante</h2>
+            <p class="info-line">Genética Atual: <strong id="ui-gen-name" style="color:var(--accent-blue)">Normal</strong></p>
+            <p class="info-line">Estilo Atual: <strong id="ui-style-name" style="color:var(--accent-blue)">Isagi Yoichi</strong></p>
+            <p class="info-line">Altura: <strong id="ui-height-val">1.75m</strong></p>
+            <p class="desc-muted" id="ui-style-desc">Especialista em Chute Direto (80 Dano base) e visão espacial.</p>
+          </div>
+          <div class="card">
+            <h2>Terminal Restrito (Acesso K)</h2>
+            <p class="desc-muted">Insira a chave de autorização para despertar a Genética de K e o estilo David Martinez.</p>
+            <div class="secret-box">
+              <input type="password" id="secret-code-input" class="secret-input" placeholder="Código secreto...">
+              <button class="btn-spin" onclick="redeemSecretCode()">Ativar</button>
+            </div>
+            <p id="secret-msg" class="secret-feedback"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Regras de Campo</h2>
+          <div class="grid-2 rules-list">
+            <div>
+              <p>• <strong>Goleiro:</strong> 250 HP (Zere a vida dele para marcar gol).</p>
+              <p>• <strong>Roubo de Bola (Q):</strong> Reduz a defesa do alvo a cada acerto até tomar a bola. Falha se ele estiver driblando.</p>
+            </div>
+            <div>
+              <p>• <strong>Domínio de Passe:</strong> Passes comuns exigem boa Defesa para dominar sem escapar.</p>
+              <p>• <strong>Partida:</strong> 2 Tempos de 2 minutos contra bots.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 2: CUSTOMIZAÇÃO -->
+      <div id="tab-custom" class="tab-panel">
+        <div class="card">
+          <div class="card-header-flex">
+            <h2>Ajuste Físico & Atributos</h2>
+            <span>Pontos Livres: <strong id="ui-free-points" style="color:var(--accent-blue)">10</strong></span>
+          </div>
+          <p id="ui-gen-penalty-info" class="desc-muted" style="margin-bottom:16px;">
+            Genética Normal: Aumentar Chute/Força reduz levemente sua Velocidade máxima.
+          </p>
+
+          <div class="stat-row">
+            <div class="stat-header"><span>Altura (Alcance de Roubo vs Agilidade)</span><span id="val-height">1.75m</span></div>
+            <div class="stat-controls">
+              <button class="btn-mini" onclick="changeHeight(-0.05)">-</button>
+              <div class="stat-bar-bg"><div id="bar-height" class="stat-bar-fill" style="width:50%"></div></div>
+              <button class="btn-mini" onclick="changeHeight(0.05)">+</button>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-header"><span>Velocidade</span><span id="val-speed">50</span></div>
+            <div class="stat-controls">
+              <button class="btn-mini" onclick="changeStat('speed', -5)">-</button>
+              <div class="stat-bar-bg"><div id="bar-speed" class="stat-bar-fill" style="width:50%"></div></div>
+              <button class="btn-mini" onclick="changeStat('speed', 5)">+</button>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-header"><span>Estamina</span><span id="val-stamina">50</span></div>
+            <div class="stat-controls">
+              <button class="btn-mini" onclick="changeStat('stamina', -5)">-</button>
+              <div class="stat-bar-bg"><div id="bar-stamina" class="stat-bar-fill" style="width:50%"></div></div>
+              <button class="btn-mini" onclick="changeStat('stamina', 5)">+</button>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-header"><span>Defesa (Domínio de Passe & Roubo)</span><span id="val-defense">50</span></div>
+            <div class="stat-controls">
+              <button class="btn-mini" onclick="changeStat('defense', -5)">-</button>
+              <div class="stat-bar-bg"><div id="bar-defense" class="stat-bar-fill" style="width:50%"></div></div>
+              <button class="btn-mini" onclick="changeStat('defense', 5)">+</button>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-header"><span>Chute & Potência</span><span id="val-shoot">50</span></div>
+            <div class="stat-controls">
+              <button class="btn-mini" onclick="changeStat('shoot', -5)">-</button>
+              <div class="stat-bar-bg"><div id="bar-shoot" class="stat-bar-fill" style="width:50%"></div></div>
+              <button class="btn-mini" onclick="changeStat('shoot', 5)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 3: ROLETA -->
+      <div id="tab-gacha" class="tab-panel">
+        <div class="card">
+          <h2>Roleta de Genética</h2>
+          <div class="spin-box">
+            <div>
+              <div class="label-small">Genética Ativa</div>
+              <div id="gacha-gen-display" class="spin-result" style="color:var(--accent-blue)">Normal</div>
+            </div>
+            <button class="btn-spin" onclick="spinGenetics()">Roletar Genética</button>
+          </div>
+          <p class="desc-muted">Raridades: Normal • Esforçado • Talento • Talento + Esforço • Obsessão (Ultra Forte)</p>
+        </div>
+
+        <div class="card">
+          <h2>Roleta de Estilos</h2>
+          <div class="spin-box">
+            <div>
+              <div class="label-small">Estilo Ativo</div>
+              <div id="gacha-style-display" class="spin-result" style="color:var(--accent-blue)">Isagi Yoichi</div>
+            </div>
+            <button class="btn-spin" onclick="spinStyle()">Roletar Estilo</button>
+          </div>
+          <p class="desc-muted">Estilos Públicos: Isagi Yoichi (Azul) • Itoshi Sae (Vinho)</p>
+        </div>
+      </div>
+
+      <!-- ABA 4: CONFIGURAÇÕES -->
+      <div id="tab-config" class="tab-panel">
+        <div class="card">
+          <h2>Configurações de Câmera e Teclas</h2>
+          <div class="stat-row">
+            <div class="stat-header"><span>Zoom Padrão do Campo (Menor = Visão mais ampla)</span><span id="val-zoom">0.65x</span></div>
+            <div class="stat-controls">
+              <button class="btn-mini" onclick="adjustDefaultZoom(-0.05)">-</button>
+              <div class="stat-bar-bg"><div id="bar-zoom" class="stat-bar-fill" style="width:45%"></div></div>
+              <button class="btn-mini" onclick="adjustDefaultZoom(0.05)">+</button>
+            </div>
+          </div>
+          <div class="controls-guide">
+            <p><strong>W A S D / Setas:</strong> Movimentar jogador</p>
+            <p><strong>SHIFT:</strong> Correr (Consome Estamina)</p>
+            <p><strong>SEGURAR ESPAÇO / CLIQUE ESQUERDO:</strong> Carregar Chute (Solte para chutar)</p>
+            <p><strong>SEGURAR E / CLIQUE DIREITO:</strong> Carregar Passe</p>
+            <p><strong>SEGURAR Q:</strong> Carregar Roubo de Bola (Com bola: Drible 1)</p>
+            <p><strong>1, 2, 3:</strong> Habilidades do Estilo (Dribles extras, Curva do Sae, Ativar Sandevistan)</p>
+            <p><strong>+ / - (ou botões na tela):</strong> Ajustar Zoom durante a partida</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TELA DO JOGO ==================== -->
+  <div id="game-screen">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="hud-top">
+      <div class="score-team" style="color:var(--accent-blue)">VOCÊ <span id="score-player">0</span></div>
+      <div class="timer-box">
+        <div id="match-half" class="timer-half">1º TEMPO</div>
+        <div id="match-timer" class="timer-time">02:00</div>
+      </div>
+      <div class="score-team" style="color:#ff4757"><span id="score-bot">0</span> BOTS</div>
+    </div>
+
+    <div class="hud-top-right">
+      <button class="hud-icon-btn" onclick="changeLiveZoom(-0.08)">🔍 -</button>
+      <button class="hud-icon-btn" onclick="changeLiveZoom(0.08)">🔍 +</button>
+      <button class="hud-icon-btn" onclick="togglePause()">⏸ PAUSE</button>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="bars-container">
+        <div class="mini-bar-wrap">
+          <div class="mini-bar-label"><span>ESTAMINA</span><span id="hud-stamina-txt">100%</span></div>
+          <div class="mini-bar-track"><div id="hud-stamina-bar" class="mini-bar-fill" style="background:#00ff9d;"></div></div>
+        </div>
+        <div class="mini-bar-wrap">
+          <div class="mini-bar-label"><span id="hud-charge-name">CARGA DE AÇÃO</span><span id="hud-charge-txt">0%</span></div>
+          <div class="mini-bar-track"><div id="hud-charge-bar" class="mini-bar-fill" style="background:#00a8ff; width:0%;"></div></div>
+        </div>
+      </div>
+      <div class="skills-row" id="hud-skills-container"></div>
+    </div>
+
+    <!-- MENU DE PAUSE -->
+    <div id="pause-overlay">
+      <div class="pause-card">
+        <h2>JOGO PAUSADO</h2>
+        <p class="desc-muted">Partida contra bots congelada.</p>
+        <button class="play-btn-big" onclick="togglePause()">Continuar Partida</button>
+        <button class="btn-spin" onclick="returnToLobby()">Voltar ao Lobby</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS DO JOGO -->
+  <script src="data/catalog.js"></script>
+  <script src="js/lobby.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
